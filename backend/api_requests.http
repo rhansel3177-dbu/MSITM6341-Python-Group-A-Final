@@ -1,0 +1,108 @@
+### Manual API tests. Open in PyCharm (or VS Code with the REST Client extension)
+### and click the green arrow next to a request. Start the API first:
+###   python backend/ml/train.py   (once)
+###   python backend/app.py
+
+@baseUrl = http://127.0.0.1:5000/api
+
+### 1. Health check -> 200, {"status": "ok"}
+GET {{baseUrl}}/health
+
+### 2. High risk customer -> 200, about 0.90, High
+POST {{baseUrl}}/predict
+Content-Type: application/json
+
+{
+  "model": "logistic_regression",
+  "customer": {
+    "customerID": "4821-KLMZQ",
+    "gender": "Female", "SeniorCitizen": "No", "Partner": "No", "Dependents": "No",
+    "tenure": 3, "PhoneService": "Yes", "MultipleLines": "No",
+    "InternetService": "Fiber optic", "OnlineSecurity": "No", "OnlineBackup": "No",
+    "DeviceProtection": "No", "TechSupport": "No", "StreamingTV": "No",
+    "StreamingMovies": "No", "Contract": "Month-to-month", "PaperlessBilling": "Yes",
+    "PaymentMethod": "Electronic check", "MonthlyCharges": 89.5, "TotalCharges": 268.5
+  }
+}
+
+### 3. Same customer after retention actions -> about 0.60, Medium
+POST {{baseUrl}}/predict
+Content-Type: application/json
+
+{
+  "customer": {
+    "gender": "Female", "SeniorCitizen": "No", "Partner": "No", "Dependents": "No",
+    "tenure": 3, "PhoneService": "Yes", "MultipleLines": "No",
+    "InternetService": "Fiber optic", "OnlineSecurity": "Yes", "OnlineBackup": "No",
+    "DeviceProtection": "No", "TechSupport": "Yes", "StreamingTV": "No",
+    "StreamingMovies": "No", "Contract": "Two year", "PaperlessBilling": "Yes",
+    "PaymentMethod": "Credit card (automatic)", "MonthlyCharges": 89.5, "TotalCharges": 268.5
+  }
+}
+
+### 4. Low risk customer -> 200, about 0.05, Low
+POST {{baseUrl}}/predict
+Content-Type: application/json
+
+{
+  "customer": {
+    "gender": "Male", "SeniorCitizen": "No", "Partner": "Yes", "Dependents": "Yes",
+    "tenure": 60, "PhoneService": "Yes", "MultipleLines": "Yes",
+    "InternetService": "DSL", "OnlineSecurity": "Yes", "OnlineBackup": "Yes",
+    "DeviceProtection": "Yes", "TechSupport": "Yes", "StreamingTV": "No",
+    "StreamingMovies": "No", "Contract": "Two year", "PaperlessBilling": "No",
+    "PaymentMethod": "Credit card (automatic)", "MonthlyCharges": 65.0, "TotalCharges": 3900.0
+  }
+}
+
+### 5. New customer, blank TotalCharges -> 200 (treated as $0)
+POST {{baseUrl}}/predict
+Content-Type: application/json
+
+{
+  "customer": {
+    "gender": "Male", "SeniorCitizen": "No", "Partner": "No", "Dependents": "No",
+    "tenure": 0, "PhoneService": "Yes", "MultipleLines": "No",
+    "InternetService": "DSL", "OnlineSecurity": "No", "OnlineBackup": "No",
+    "DeviceProtection": "No", "TechSupport": "No", "StreamingTV": "No",
+    "StreamingMovies": "No", "Contract": "Month-to-month", "PaperlessBilling": "Yes",
+    "PaymentMethod": "Mailed check", "MonthlyCharges": 45.0, "TotalCharges": ""
+  }
+}
+
+### 6. Unknown category and text number -> 400 with both messages
+POST {{baseUrl}}/predict
+Content-Type: application/json
+
+{
+  "customer": {
+    "gender": "Female", "SeniorCitizen": "No", "Partner": "No", "Dependents": "No",
+    "tenure": 3, "PhoneService": "Yes", "MultipleLines": "No",
+    "InternetService": "Fiber optic", "OnlineSecurity": "No", "OnlineBackup": "No",
+    "DeviceProtection": "No", "TechSupport": "No", "StreamingTV": "No",
+    "StreamingMovies": "No", "Contract": "Three year", "PaperlessBilling": "Yes",
+    "PaymentMethod": "Electronic check", "MonthlyCharges": "abc", "TotalCharges": 268.5
+  }
+}
+
+### 7. Missing customer -> 400
+POST {{baseUrl}}/predict
+Content-Type: application/json
+
+{"model": "logistic_regression"}
+
+### 8. Retention suggestions -> 200, "source": "ai" with a key in .env, "rules" without
+POST {{baseUrl}}/suggestions
+Content-Type: application/json
+
+{
+  "customer": {
+    "customerID": "4821-KLMZQ",
+    "gender": "Female", "SeniorCitizen": "No", "Partner": "No", "Dependents": "No",
+    "tenure": 3, "PhoneService": "Yes", "MultipleLines": "No",
+    "InternetService": "Fiber optic", "OnlineSecurity": "No", "OnlineBackup": "No",
+    "DeviceProtection": "No", "TechSupport": "No", "StreamingTV": "No",
+    "StreamingMovies": "No", "Contract": "Month-to-month", "PaperlessBilling": "Yes",
+    "PaymentMethod": "Electronic check", "MonthlyCharges": 89.5, "TotalCharges": 268.5
+  }
+}

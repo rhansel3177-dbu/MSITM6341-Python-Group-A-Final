@@ -5,3 +5,9 @@ __pycache__/
 node_modules/
 frontend/dist/
 .DS_Store
+.pytest_cache/
+
+# Created by python backend/ml/train.py. Each person trains locally,
+# because a saved model only loads with the same scikit-learn version.
+backend/models/*.joblib
+backend/models/*.json
