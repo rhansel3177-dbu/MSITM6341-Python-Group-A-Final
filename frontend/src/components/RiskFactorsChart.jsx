@@ -1,11 +1,17 @@
-﻿import {
+import {
     BarChart, Bar, XAxis, YAxis, Cell,
     ReferenceLine, Tooltip, ResponsiveContainer
 } from "recharts"
 
+/**
+ * Visualizes the model factors that raise or lower predicted churn risk.
+ * @param {object} props Model factors and their directional impact scores.
+ */
 export default function RiskFactorsChart({ factors = [] }) {
     if (!factors.length) return null
 
+    // Use negative values for protective factors and positive values
+    // for factors that increase the predicted churn risk.
     const data = factors.map(factor => ({
         name: factor.feature,
         impact: factor.direction === "lowers"
@@ -13,6 +19,7 @@ export default function RiskFactorsChart({ factors = [] }) {
             : Math.abs(factor.impact)
     }))
 
+    // Calculate a symmetric chart range so both directions share a zero axis.
     const maxImpact = Math.max(
         ...data.map(item => Math.abs(item.impact)), 0.1
     )

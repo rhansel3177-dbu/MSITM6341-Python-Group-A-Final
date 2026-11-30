@@ -1,10 +1,18 @@
-﻿import { useState } from "react"
+import { useState } from "react"
 
+/**
+ * Displays retention recommendations, their source, and available actions.
+ * @param {object} props Suggestion results, prediction, and request state.
+ */
 export default function RetentionSuggestions({
     result, loading, prediction, customerID, onRegenerate
 }) {
     const [copyStatus, setCopyStatus] = useState("")
 
+    /**
+     * Formats and copies the current retention suggestions to the clipboard.
+     * Updates the copy status to indicate success or failure.
+     */
     async function copyList() {
         const text = result.suggestions.map((item, index) =>
             `${index + 1}. [${item.priority} - ${item.type}] ${item.title}\n${item.reason}`

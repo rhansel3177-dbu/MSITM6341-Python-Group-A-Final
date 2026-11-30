@@ -1,4 +1,10 @@
-﻿export default function RiskGauge({ prediction }) {
+/**
+ * Shows the predicted churn probability, risk level, and guidance message.
+ * @param {object} props Prediction, API risk thresholds, and retry callback.
+ */
+export default function RiskGauge({
+    prediction, riskCutoffs, cutoffError, onRetryCutoffs
+}) {
     const probability = prediction ? prediction.probability * 100 : 0
     const level = prediction?.risk_level || ""
     const colors = { Low: "#16a34a", Medium: "#f59e0b", High: "#dc2626" }
@@ -34,16 +40,47 @@
                             {probability.toFixed(1)}%
                         </text>
                     </svg>
+
                     <p className="muted">churn probability</p>
+
                     <span className={`risk-badge ${level.toLowerCase()}`}>
                         {level} risk
                     </span>
-                    <div className="risk-scale">
-                        <div className="risk-pointer" style={{ left: `${probability}%` }} />
-                    </div>
-                    <div className="risk-labels">
-                        <span>0%</span><span>40%</span><span>70%</span><span>100%</span>
-                    </div>
+
+                    {riskCutoffs ? (
+                        <div className="risk-scale-container" style={{
+                            "--medium-cutoff": `${riskCutoffs.mediumCutoff}%`,
+                            "--high-cutoff": `${riskCutoffs.highCutoff}%`
+                        }}>
+                            <div className="risk-scale">
+                                <div className="risk-pointer"
+                                    style={{ left: `${probability}%` }} />
+                            </div>
+
+                            <div className="risk-labels">
+                                <span>0%</span>
+                                <span>{Number(riskCutoffs.mediumCutoff.toFixed(4))}%</span>
+                                <span>{Number(riskCutoffs.highCutoff.toFixed(4))}%</span>
+                                <span>100%</span>
+                            </div>
+                        </div>
+                    ) : (
+                        <div className="risk-cutoff-status">
+                            <p className="muted" role="status">
+                                {cutoffError
+                                    ? "Risk thresholds are currently unavailable."
+                                    : "Loading risk thresholds..."}
+                            </p>
+
+                            {cutoffError && (
+                                <button type="button" className="btn secondary"
+                                    onClick={onRetryCutoffs}>
+                                    Retry thresholds
+                                </button>
+                            )}
+                        </div>
+                    )}
+
                     <p>{messages[level]}</p>
                 </div>
             )}

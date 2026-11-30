@@ -1,8 +1,12 @@
-﻿import { useState } from "react"
+import { useState } from "react"
 import Dashboard from "./pages/Dashboard.jsx"
 import Customer from "./pages/Customer.jsx"
 import "./App.css"
 
+/**
+ * Main application component that manages navigation
+ * between the dashboard and customer pages.
+ */
 export default function App() {
     const [page, setPage] = useState("dashboard")
 

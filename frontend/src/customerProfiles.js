@@ -1,8 +1,10 @@
-﻿export const internetAddons = [
+// Internet-dependent services used to enforce valid customer profiles.
+export const internetAddons = [
     "OnlineSecurity", "OnlineBackup", "DeviceProtection",
     "TechSupport", "StreamingTV", "StreamingMovies"
 ]
 
+// Sample customer profile for demonstrating a high-risk prediction.
 export const highRiskExample = {
     customerID: "4821-KLMZQ",
     gender: "Female",
@@ -26,6 +28,7 @@ export const highRiskExample = {
     TotalCharges: 268.50
 }
 
+// Sample customer profile for demonstrating a low-risk prediction.
 export const lowRiskExample = {
     ...highRiskExample,
     customerID: "7392-LOWRK",

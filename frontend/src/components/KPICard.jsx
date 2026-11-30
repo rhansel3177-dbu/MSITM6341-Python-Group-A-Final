@@ -1,4 +1,8 @@
-﻿export default function KPICard({
+/**
+ * Displays a key performance indicator with its supporting description.
+ * @param {object} props KPI title, value, description, and visual variant.
+ */
+export default function KPICard({
     title, value, description, variant = "default"
 }) {
     return (

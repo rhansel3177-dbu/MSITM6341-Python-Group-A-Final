@@ -1,4 +1,29 @@
-﻿const toPercent = value => Number((value * 100).toFixed(1))
+/**
+ * Converts a decimal ratio to a percentage rounded to one decimal place.
+ * @param {number} value Decimal ratio returned by the backend.
+ * @returns {number} Rounded percentage.
+ */
+const toPercent = value => Number((value * 100).toFixed(1))
+
+/**
+ * Converts backend risk thresholds into percentages for display.
+ * @param {object} cutoffs Backend medium and high risk thresholds.
+ * @returns {object} Validated risk cutoff percentages.
+ */
+export function transformRiskCutoffs(cutoffs) {
+    const medium = cutoffs?.medium
+    const high = cutoffs?.high
+
+    if (!Number.isFinite(medium) || !Number.isFinite(high) ||
+        medium < 0 || high > 1 || medium >= high) {
+        throw new Error("Invalid risk cutoffs returned by the backend.")
+    }
+
+    return {
+        mediumCutoff: medium * 100,
+        highCutoff: high * 100
+    }
+}
 
 const riskColors = {
     High: "#dc2626",
@@ -6,6 +31,11 @@ const riskColors = {
     Low: "#16a34a"
 }
 
+/**
+ * Converts the backend dashboard response into frontend display data.
+ * @param {object} response Raw response from GET /api/dashboard.
+ * @returns {object} Formatted metrics, chart data, and risk cutoffs.
+ */
 export function transformDashboardData(response) {
     return {
         totalCustomers: response.total_customers,
@@ -26,7 +56,6 @@ export function transformDashboardData(response) {
             count: response.risk_counts[name],
             color: riskColors[name]
         })),
-        mediumCutoff: toPercent(response.risk_cutoffs.medium),
-        highCutoff: toPercent(response.risk_cutoffs.high)
+        ...transformRiskCutoffs(response.risk_cutoffs)
     }
 }

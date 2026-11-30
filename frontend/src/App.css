@@ -1,4 +1,4 @@
-﻿/* Navigation */
+/* Navigation */
 
 .navbar {
     display: flex;
@@ -413,9 +413,9 @@
     border-radius: 5px;
     background: linear-gradient(
         to right,
-        #22c55e 0%, #22c55e 40%,
-        #f59e0b 40%, #f59e0b 70%,
-        #ef4444 70%, #ef4444 100%
+        #22c55e 0%, #22c55e var(--medium-cutoff),
+        #f59e0b var(--medium-cutoff), #f59e0b var(--high-cutoff),
+        #ef4444 var(--high-cutoff), #ef4444 100%
     );
     margin-top: 10px;
 }
@@ -431,8 +431,6 @@
 }
 
 .risk-labels {
-    display: grid;
-    grid-template-columns: 40% 30% 30%;
     position: relative;
     height: 22px;
     font-size: 11px;
@@ -445,9 +443,21 @@
 }
 
 .risk-labels span:nth-child(1) { left: 0; }
-.risk-labels span:nth-child(2) { left: 40%; transform: translateX(-50%); }
-.risk-labels span:nth-child(3) { left: 70%; transform: translateX(-50%); }
+.risk-labels span:nth-child(2) { left: var(--medium-cutoff); transform: translateX(-50%); }
+.risk-labels span:nth-child(3) { left: var(--high-cutoff); transform: translateX(-50%); }
 .risk-labels span:nth-child(4) { right: 0; }
+
+.risk-scale-container {
+    width: 100%;
+}
+
+.risk-cutoff-status {
+    margin: 12px 0;
+}
+
+.risk-cutoff-status .btn {
+    margin-top: 8px;
+}
 
 /* Risk Factors */
 

@@ -1,7 +1,8 @@
-﻿import { highRiskExample, lowRiskExample, internetAddons } from "../customerProfiles.js"
+import { highRiskExample, lowRiskExample, internetAddons } from "../customerProfiles.js"
 
 const yesNo = ["No", "Yes"]
 
+// Defines customer, service, and account fields for dynamic form rendering.
 const sections = [
     {
         title: "1. CUSTOMER",
@@ -46,12 +47,21 @@ const sections = [
     }
 ]
 
+/**
+ * Renders the customer profile form and prediction controls.
+ * @param {object} props Customer data, callbacks, and request states.
+ */
 export default function CustomerForm({
     customer, onChange, onPredict, onSuggest,
     predicting, suggesting, prediction
 }) {
     const busy = predicting || suggesting
 
+    /**
+     * Updates a customer field and clears incompatible service selections.
+     * @param {string} name Customer field to update.
+     * @param {string|number} value New field value.
+     */
     function updateField(name, value) {
         const next = { ...customer, [name]: value }
 
