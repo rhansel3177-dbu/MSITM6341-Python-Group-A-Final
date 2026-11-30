@@ -1,26 +1,36 @@
-import { useState } from 'react'
-import Dashboard from './pages/Dashboard.jsx'
-import Customer from './pages/Customer.jsx'
-import './App.css'
+﻿import { useState } from "react"
+import Dashboard from "./pages/Dashboard.jsx"
+import Customer from "./pages/Customer.jsx"
+import "./App.css"
 
-function App() {
-    const [page, setPage] = useState('dashboard')
+export default function App() {
+    const [page, setPage] = useState("dashboard")
 
     return (
-        <div>
-            <nav>
-                <button onClick={() => setPage('dashboard')}>
-                    Dashboard
+        <>
+            <nav className="navbar">
+                <button className="brand" onClick={() => setPage("dashboard")}>
+                    <span className="brand-icon">CP</span>
+                    Churn Predictor
                 </button>
 
-                <button onClick={() => setPage('customer')}>
-                    Customer Prediction
-                </button>
+                <div className="nav-links">
+                    <button
+                        className={page === "dashboard" ? "active" : ""}
+                        onClick={() => setPage("dashboard")}>
+                        Dashboard
+                    </button>
+                    <button
+                        className={page === "customer" ? "active" : ""}
+                        onClick={() => setPage("customer")}>
+                        Customer
+                    </button>
+                </div>
             </nav>
 
-            {page === 'dashboard' ? <Dashboard /> : <Customer />}
-        </div>
+            {page === "dashboard"
+                ? <Dashboard onCheckCustomer={() => setPage("customer")} />
+                : <Customer />}
+        </>
     )
 }
-
-export default App
