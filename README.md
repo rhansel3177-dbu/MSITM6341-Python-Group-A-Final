@@ -86,6 +86,7 @@ Risk levels: Low below 40%, Medium 40% to 70%, High above 70%.
 | Method and path | Returns |
 |---|---|
 | `GET /api/health` | `{"status": "ok", "model": "logistic_regression"}` |
+| `GET /api/dashboard` | Total customers, churn rate, churn by contract, model results, customers by risk level |
 | `POST /api/predict` | Probability, risk level and top 6 factors |
 | `POST /api/suggestions` | 3 to 5 retention suggestions, `"source": "ai"` or `"rules"` |
 

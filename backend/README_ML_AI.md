@@ -74,6 +74,7 @@ Dependencies only point inward: `api` uses `ml`, `ai` and `domain`. `ai` and `ml
 | Endpoint | Returns |
 |---|---|
 | `GET /api/health` | `{"status": "ok", "model": "logistic_regression"}` |
+| `GET /api/dashboard` | dataset and model numbers for the Dashboard (see below) |
 | `POST /api/predict` | probability, risk level, top factors |
 | `POST /api/suggestions` | `{"source": "ai" or "rules", "suggestions": [...]}` |
 
@@ -102,6 +103,27 @@ CORS allows only the Vite dev server (`http://localhost:5173`) by default. Chang
 - `test_risk_counts`: Low, Medium, High counts on the 1,409 test customers
 - `confusion_matrix`
 - `input_schema.categories`: allowed values for every form dropdown
+
+### Dashboard response (Katy)
+
+`GET /api/dashboard` takes no body. `ml/dashboard.py` builds it once at startup from the cleaned CSV and `churn_lr_metadata.json`:
+
+```json
+{
+  "total_customers": 7043, "churned": 1869, "churn_rate": 0.2654,
+  "churn_by_contract": [
+    {"contract": "Month-to-month", "rate": 0.4271},
+    {"contract": "One year", "rate": 0.1127},
+    {"contract": "Two year", "rate": 0.0283}
+  ],
+  "model": {"name": "Logistic Regression", "accuracy": 0.7424, "recall": 0.7727,
+            "churners_caught": 289, "churners_total": 374, "test_size": 1409},
+  "risk_counts": {"Low": 704, "Medium": 402, "High": 303},
+  "risk_cutoffs": {"medium": 0.4, "high": 0.7}
+}
+```
+
+Rates are fractions between 0 and 1. `risk_counts` are for the 1,409 test customers.
 
 ## Request and response (Katy)
 
