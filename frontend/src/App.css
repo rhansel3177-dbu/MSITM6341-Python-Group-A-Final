@@ -182,3 +182,99 @@
     border-right-color: var(--border);
   }
 }
+
+
+/* Navigation Bar */
+nav {
+  background-color: #172b4d;
+  padding: 16px 24px;
+  display: flex;
+  gap: 12px;
+}
+
+/* Navigation Buttons */
+nav button {
+  background-color: #29466b;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 10px 18px;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+nav button:hover {
+  background-color: #3b82f6;
+}
+
+/* Page Layout */
+.page-container {
+    padding: 32px 40px;
+    text-align: left;
+}
+
+.page-container h1 {
+    font-size: 32px;
+    font-weight: 600;
+    color: #172b4d;
+    margin: 0 0 8px;
+}
+
+.page-container p {
+    font-size: 16px;
+    color: #64748b;
+    margin: 0;
+}
+
+/* KPI Card */
+.kpi-card {
+    background-color: white;
+    border-radius: 12px;
+    padding: 24px;
+    margin-top: 0;
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+}
+
+.kpi-card p {
+    font-size: 14px;
+    font-weight: 500;
+    color: #64748b;
+    margin: 0 0 12px;
+}
+
+.kpi-card h2 {
+    font-size: 32px;
+    font-weight: 700;
+    color: #172b4d;
+    margin: 0;
+}
+
+/* KPI Grid Layout */
+.kpi-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 24px;
+    margin-top: 24px;
+}
+
+/* KPI Card Variants */
+
+.kpi-card.default h2 {
+  color: #172b4d;
+}
+
+.kpi-card.danger h2 {
+  color: #dc2626;
+}
+
+.kpi-card.success h2 {
+  color: #16a34a;
+}
+
+.kpi-card.warning h2 {
+  color: #d97706;
+}
