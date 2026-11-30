@@ -592,3 +592,50 @@
         font-size: 24px;
     }
 }
+
+/* Dashboard API status styles */
+
+.dashboard-status {
+    min-height: 280px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 14px;
+    padding: 32px;
+}
+
+.dashboard-spinner {
+    width: 38px;
+    height: 38px;
+    border: 4px solid #e2e8f0;
+    border-top-color: #2563eb;
+    border-radius: 50%;
+    animation: dashboard-spin 0.8s linear infinite;
+}
+
+@keyframes dashboard-spin {
+    to { transform: rotate(360deg); }
+}
+
+.dashboard-error-detail {
+    color: #b91c1c;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.dashboard-live-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 7px;
+    border-radius: 50%;
+    background: #16a34a;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dashboard-spinner {
+        animation: none;
+    }
+}

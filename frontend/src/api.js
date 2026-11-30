@@ -35,3 +35,7 @@ export function generateSuggestions(customer) {
 export function getHealth() {
     return request("/health")
 }
+
+export function getDashboard(signal) {
+    return request("/dashboard", { signal })
+}
