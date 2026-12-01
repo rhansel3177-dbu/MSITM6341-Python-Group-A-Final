@@ -41,6 +41,11 @@ INTERNET_ADDONS = ["OnlineSecurity", "OnlineBackup", "DeviceProtection",
                    "TechSupport", "StreamingTV", "StreamingMovies"]
 SERVICE_COLS = ["PhoneService", "MultipleLines"] + INTERNET_ADDONS
 
+# Fields a retention team can change with an offer (services, contract,
+# billing). Demographics and tenure cannot be changed, so they are left out.
+CHANGEABLE_FIELDS = SERVICE_COLS + ["InternetService", "Contract",
+                                    "PaperlessBilling", "PaymentMethod"]
+
 # Engineered in FeatureEngineer (midterm engineer_features).
 TENURE_GROUPS = ["0-12m", "13-24m", "25-48m", "49-72m"]
 ENGINEERED_NUMERIC = ["NumServices", "AvgMonthlySpend"]

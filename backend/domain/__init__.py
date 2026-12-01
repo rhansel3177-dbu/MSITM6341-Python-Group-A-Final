@@ -5,7 +5,7 @@ classes are easy to test and every other layer can depend on them.
 """
 
 from domain.customer import CustomerProfile, ValidationError
-from domain.prediction import Factor, PredictionResult, RiskLevel
+from domain.prediction import Factor, PredictionResult, RiskLevel, ValueGuide
 from domain.suggestion import Suggestion, SuggestionResult
 
 __all__ = [
@@ -14,6 +14,7 @@ __all__ = [
     "Factor",
     "PredictionResult",
     "RiskLevel",
+    "ValueGuide",
     "Suggestion",
     "SuggestionResult",
 ]

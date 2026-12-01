@@ -6,7 +6,7 @@ Usage in Flask (create once at startup):
 
     advisor = RetentionAdvisor.from_env()
     profile = CustomerProfile.from_dict(request.json["customer"])
-    prediction = predictor.predict(profile)      # always predict on the server
+    prediction = predictor.predict(profile, include_guide=True)  # what if results for the AI
     result = advisor.suggest(profile, prediction)  # SuggestionResult
     return jsonify(result.to_dict())
 """

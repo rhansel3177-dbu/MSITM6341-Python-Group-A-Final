@@ -19,8 +19,10 @@ import numpy as np
 import pandas as pd
 import sklearn
 
-from domain.prediction import Factor, PredictionResult, RiskLevel
-from ml.config import DISPLAY_NAMES, METADATA_FILE, MODEL_FILE, MODEL_NAME, TOP_FACTORS
+from domain.customer import CATEGORY_OPTIONS, CustomerProfile, ValidationError
+from domain.prediction import Factor, PredictionResult, RiskLevel, ValueGuide
+from ml.config import (CHANGEABLE_FIELDS, DISPLAY_NAMES, METADATA_FILE, MODEL_FILE,
+                       MODEL_NAME, TOP_FACTORS)
 
 
 class ModelNotTrainedError(FileNotFoundError):
@@ -141,11 +143,13 @@ class ChurnPredictor:
         """Turn a CustomerProfile into the one row DataFrame the pipeline expects."""
         return pd.DataFrame([profile.to_model_dict()], columns=self.input_fields)
 
-    def predict(self, profile):
+    def predict(self, profile, include_guide=False):
         """Predict one customer.
 
         Parameters:
             profile (CustomerProfile): a validated customer
+            include_guide (bool): also run the what if analysis (value_guide),
+                used by the retention suggestions
         Returns:
             PredictionResult with probability, risk level and top factors
         """
@@ -156,7 +160,45 @@ class ChurnPredictor:
             risk_level=RiskLevel.from_probability(probability),
             model=self.model_name,
             top_factors=self.explainer.top_factors(row),
+            value_guide=self.value_guide(profile) if include_guide else None,
         )
+
+    def value_guide(self, profile):
+        """What if analysis: churn probability for each value of each changeable field.
+
+        DECISION: ask the model itself instead of reading its coefficients.
+        Changing one field can also change engineered features (adding a
+        service changes NumServices), so predicting each variant is the only
+        exact answer. All variants are predicted in one batch (about 30 rows,
+        a few milliseconds).
+
+        Combinations that never happen in the data (an internet add-on
+        without internet, multiple lines without phone service) are skipped.
+
+        Parameters:
+            profile (CustomerProfile): a validated customer
+        Returns:
+            ValueGuide
+        """
+        base = profile.to_model_dict()
+        variants, keys = [], []
+        for field in CHANGEABLE_FIELDS:
+            for value in CATEGORY_OPTIONS[field]:
+                candidate = {**base, field: value}
+                try:
+                    CustomerProfile.from_dict(candidate)
+                except ValidationError:
+                    continue
+                variants.append(candidate)
+                keys.append((field, value))
+
+        frame = pd.DataFrame(variants, columns=self.input_fields)
+        probabilities = self.pipeline.predict_proba(frame)[:, 1]
+        effects = {}
+        for (field, value), probability in zip(keys, probabilities, strict=True):
+            effects.setdefault(field, {})[value] = round(float(probability), 4)
+        current = {field: base[field] for field in effects}
+        return ValueGuide(effects=effects, current=current)
 
 
 def format_factor_label(column, value):

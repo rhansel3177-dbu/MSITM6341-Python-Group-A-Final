@@ -11,7 +11,9 @@ import requests
 from dotenv import load_dotenv
 
 from ai.base import SuggestionProvider
-from ai.prompt import PromptBuilder, ResponseParser
+from ai.guardrails import remove_unsafe_suggestions
+from ai.prompt import InvalidAIResponse, PromptBuilder, ResponseParser
+from domain.suggestion import MIN_SUGGESTIONS
 from ml.config import ROOT_DIR
 
 DEFAULT_BASE_URL = "https://api.groq.com/openai/v1"
@@ -70,14 +72,25 @@ class OpenAICompatibleProvider(SuggestionProvider):
         )
 
     def suggest(self, profile, prediction):
-        """Ask the LLM for suggestions and validate the reply.
+        """Ask the LLM for suggestions, validate the reply and drop unsafe ones.
+
+        Suggestions that the model says would raise the risk are removed
+        (see ai/guardrails.py). If fewer than 3 remain, the reply is treated
+        as invalid, so RetentionAdvisor falls back to the rules.
 
         Raises:
             AIProviderError: network error, timeout or error status
-            InvalidAIResponse: the reply is not usable JSON
+            InvalidAIResponse: the reply is not usable JSON, or too few
+                suggestions are left after the safety check
         """
         messages = self.prompt_builder.build(profile, prediction)
-        return self.parser.parse(self._chat(messages))
+        suggestions = self.parser.parse(self._chat(messages))
+        kept, removed = remove_unsafe_suggestions(suggestions, prediction.value_guide)
+        if len(kept) < MIN_SUGGESTIONS:
+            raise InvalidAIResponse(
+                f"Only {len(kept)} AI suggestions agree with the model "
+                f"({len(removed)} would raise the churn risk).")
+        return kept
 
     def _chat(self, messages):
         """Send the messages and return the reply text.
@@ -86,7 +99,8 @@ class OpenAICompatibleProvider(SuggestionProvider):
         a 400 error, so in that case we try once more without it. The prompt
         still asks for JSON only, and the parser checks it.
         """
-        payload = {"model": self.model, "messages": messages, "temperature": 0.3}
+        # DECISION: low temperature, so the AI follows the what if table closely.
+        payload = {"model": self.model, "messages": messages, "temperature": 0.2}
         response = self._post({**payload, "response_format": {"type": "json_object"}})
         if response.status_code == 400:
             response = self._post(payload)
