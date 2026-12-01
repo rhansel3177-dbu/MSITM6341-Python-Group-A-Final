@@ -34,6 +34,7 @@ from domain.prediction import HIGH_CUTOFF, MEDIUM_CUTOFF, RiskLevel  # noqa: E40
 from ml.config import (DECISION_THRESHOLD, LR_C, METADATA_FILE,  # noqa: E402
                        MIDTERM_METRICS, MODEL_DISPLAY_NAME, MODEL_FILE, MODEL_NAME,
                        RANDOM_STATE, RAW_DATA_FILE, TEST_SIZE)
+from ml.dashboard import build_dataset_summary  # noqa: E402
 from ml.data import load_clean_data, split_features_target  # noqa: E402
 from ml.pipeline import build_pipeline, feature_sources  # noqa: E402
 
@@ -110,11 +111,13 @@ def compare_with_midterm(metrics):
 
 
 def build_metadata(pipeline, X_train, metrics, confusion, risk_counts, n_test,
-                   cleaning_report):
+                   cleaning_report, dataset_summary):
     """Collect what Flask and the explainer need besides the pipeline itself.
 
     feature_means is the average transformed training customer. The
     explainer compares each customer against it to find the top factors.
+    dataset_summary holds the Dashboard's dataset numbers, so the API never
+    has to read the CSV.
 
     Returns:
         dict: JSON serializable metadata
@@ -135,6 +138,7 @@ def build_metadata(pipeline, X_train, metrics, confusion, risk_counts, n_test,
         "test_metrics": metrics,
         "confusion_matrix": confusion,
         "test_risk_counts": risk_counts,
+        "dataset_summary": dataset_summary,
         "input_schema": {
             "fields": MODEL_FIELDS,
             "numeric": NUMERIC_FIELDS,
@@ -167,7 +171,8 @@ def run_training(data_path=RAW_DATA_FILE, model_path=MODEL_FILE,
     metrics, confusion, probabilities = evaluate(pipeline, X_test, y_test)
     risk_counts = count_risk_levels(probabilities)
     metadata = build_metadata(pipeline, X_train, metrics, confusion,
-                              risk_counts, len(X_test), cleaning_report)
+                              risk_counts, len(X_test), cleaning_report,
+                              build_dataset_summary(clean_df))
     save(pipeline, metadata, model_path, metadata_path)
     return pipeline, metadata
 

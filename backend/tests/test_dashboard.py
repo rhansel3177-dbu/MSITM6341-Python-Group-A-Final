@@ -5,9 +5,12 @@ import pytest
 
 from ai.suggestions import RetentionAdvisor
 from app import create_app
-from ml.dashboard import build_dashboard_summary
+from ml.dashboard import build_dashboard_summary, build_dataset_summary
+from ml.predict import ModelNotTrainedError
 
 FAKE_METADATA = {
+    "dataset_summary": {"total_customers": 4, "churned": 1, "churn_rate": 0.25,
+                        "churn_by_contract": [{"contract": "Month-to-month", "rate": 0.5}]},
     "model_display_name": "Logistic Regression",
     "test_metrics": {"Accuracy": 0.7, "Recall": 0.8},
     "confusion_matrix": {"true_negative": 5, "false_positive": 2,
@@ -25,12 +28,12 @@ def client(predictor):
     return app.test_client()
 
 
-def test_summary_counts_and_rates():
+def test_dataset_summary_counts_and_rates():
     df = pd.DataFrame({
         "Contract": ["Two year", "Month-to-month", "Month-to-month", "One year"],
         "Churn": ["No", "Yes", "No", "No"],
     })
-    summary = build_dashboard_summary(df, FAKE_METADATA)
+    summary = build_dataset_summary(df)
     assert summary["total_customers"] == 4
     assert summary["churned"] == 1
     assert summary["churn_rate"] == 0.25
@@ -42,10 +45,18 @@ def test_summary_counts_and_rates():
 
 
 def test_summary_model_section_comes_from_metadata():
-    df = pd.DataFrame({"Contract": ["One year"], "Churn": ["No"]})
-    model = build_dashboard_summary(df, FAKE_METADATA)["model"]
-    assert model == {"name": "Logistic Regression", "accuracy": 0.7, "recall": 0.8,
-                     "churners_caught": 4, "churners_total": 5, "test_size": 12}
+    summary = build_dashboard_summary(FAKE_METADATA)
+    assert summary["model"] == {"name": "Logistic Regression", "accuracy": 0.7,
+                                "recall": 0.8, "churners_caught": 4,
+                                "churners_total": 5, "test_size": 12}
+    assert summary["total_customers"] == 4
+    assert summary["risk_counts"] == {"Low": 6, "Medium": 4, "High": 2}
+
+
+def test_summary_from_old_metadata_asks_to_train_again():
+    old_metadata = {k: v for k, v in FAKE_METADATA.items() if k != "dataset_summary"}
+    with pytest.raises(ModelNotTrainedError, match="train.py again"):
+        build_dashboard_summary(old_metadata)
 
 
 def test_dashboard_endpoint_matches_the_mockup(client):

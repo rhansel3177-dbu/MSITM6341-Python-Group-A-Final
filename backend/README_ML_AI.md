@@ -99,6 +99,7 @@ CORS allows only the Vite dev server (`http://localhost:5173`) by default. Chang
 
 `backend/models/churn_lr_metadata.json` (created by `train.py`) has everything about the model:
 
+- `dataset_summary`: total customers, churned, churn rate, churn by contract
 - `test_metrics`: accuracy, precision, recall, F1, ROC AUC
 - `test_risk_counts`: Low, Medium, High counts on the 1,409 test customers
 - `confusion_matrix`
@@ -106,7 +107,7 @@ CORS allows only the Vite dev server (`http://localhost:5173`) by default. Chang
 
 ### Dashboard response (Katy)
 
-`GET /api/dashboard` takes no body. `ml/dashboard.py` builds it once at startup from the cleaned CSV and `churn_lr_metadata.json`:
+`GET /api/dashboard` takes no body. `train.py` saves the dataset numbers in `churn_lr_metadata.json`, and `ml/dashboard.py` builds this response from it once at startup. The API never reads the CSV. Run `train.py` again after pulling this change:
 
 ```json
 {

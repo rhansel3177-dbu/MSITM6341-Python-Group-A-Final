@@ -35,7 +35,6 @@ from api.dashboard_routes import DASHBOARD_KEY, dashboard_bp  # noqa: E402
 from api.errors import register_error_handlers  # noqa: E402
 from ml.config import ROOT_DIR  # noqa: E402
 from ml.dashboard import build_dashboard_summary  # noqa: E402
-from ml.data import load_clean_data  # noqa: E402
 from ml.predict import ChurnPredictor  # noqa: E402
 
 # The Vite dev server for the React app runs on port 5173 by default.
@@ -52,7 +51,7 @@ def create_app(predictor=None, advisor=None, dashboard=None):
     Parameters:
         predictor (ChurnPredictor or None): None loads backend/models/
         advisor (RetentionAdvisor or None): None reads the AI settings in .env
-        dashboard (dict or None): None builds the summary from the CSV and the model metadata
+        dashboard (dict or None): None builds the summary from the model metadata
     Returns:
         Flask
     """
@@ -70,7 +69,7 @@ def create_app(predictor=None, advisor=None, dashboard=None):
     app.extensions[PREDICTOR_KEY] = predictor or ChurnPredictor.load()
     app.extensions[ADVISOR_KEY] = advisor or RetentionAdvisor.from_env()
     app.extensions[DASHBOARD_KEY] = dashboard or build_dashboard_summary(
-        load_clean_data()[0], app.extensions[PREDICTOR_KEY].metadata)
+        app.extensions[PREDICTOR_KEY].metadata)
 
     register_error_handlers(app)
     app.register_blueprint(churn_bp)
