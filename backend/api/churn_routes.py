@@ -85,8 +85,11 @@ def suggestions():
     DECISION: the prediction is computed again on the server instead of
     trusting the one the browser sends. It takes milliseconds, it cannot be
     tampered with, and the button works even before "Predict churn risk".
+
+    include_guide=True adds the what if results, so the AI knows which
+    changes lower the risk and unsafe suggestions can be removed.
     """
     profile = read_customer(read_json_body())
-    prediction = get_predictor().predict(profile)
+    prediction = get_predictor().predict(profile, include_guide=True)
     result = get_advisor().suggest(profile, prediction)
     return jsonify(result.to_dict())

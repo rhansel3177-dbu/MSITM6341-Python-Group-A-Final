@@ -9,7 +9,7 @@ From the repo root:
 ```bash
 pip install -r backend/requirements.txt
 python backend/ml/train.py        # trains once, saves backend/models/
-pytest backend/tests              # 93 tests, no internet needed
+pytest backend/tests              # 123 tests, no internet needed
 python backend/app.py             # API at http://127.0.0.1:5000/api
 ```
 
@@ -35,6 +35,16 @@ Without a key, or when the AI fails, times out, hits a limit, or returns bad JSO
 
 To use OpenRouter or a local Ollama, change `AI_BASE_URL` and `AI_MODEL` in `.env`. No code change is needed.
 
+### Keeping the AI consistent with the model
+
+In testing, the AI suggested "Switch to paperless billing" to a low risk customer with paperless billing = No. In our model that change raises the risk. The AI used general knowledge instead of our data. Three layers now prevent this:
+
+1. **What if table.** For `/api/suggestions`, `ChurnPredictor.predict(profile, include_guide=True)` predicts the customer again with every value of every field the team can change (contract, payment, billing, services). The result, a `ValueGuide`, tells which changes lower the risk and which raise it, for this exact customer. It takes about 20 ms.
+2. **Prompt rules.** The prompt sends that table and explains that "lowers" factors protect the customer and must not change, that only changes that lower the risk may be suggested, and what to suggest at each risk level. For low risk customers: relationship actions only (loyalty reward, thank you note, check in call).
+3. **Safety check.** The AI must say which field and value each suggestion changes (`change_field`, `change_to`). `ai/guardrails.py` removes any suggestion that would raise the risk. If fewer than 3 remain, the rule based suggestions are used. These two fields stay in the backend: the frontend still receives the same 4 fields.
+
+The model itself did not change.
+
 ## Folder structure
 
 ```
@@ -46,7 +56,7 @@ backend/
 ├── api_requests.http    manual API tests for PyCharm or VS Code
 ├── domain/              plain Python objects, no Flask, no scikit-learn
 │   ├── customer.py      CustomerProfile + ValidationError (the 19 input fields)
-│   ├── prediction.py    RiskLevel, Factor, PredictionResult
+│   ├── prediction.py    RiskLevel, Factor, PredictionResult, ValueGuide (what if results)
 │   └── suggestion.py    Suggestion, SuggestionResult
 ├── ml/
 │   ├── config.py        paths, columns, C = 0.01, midterm metrics
@@ -58,7 +68,8 @@ backend/
 │   └── predict.py       ChurnPredictor + FactorExplainer
 ├── ai/
 │   ├── base.py          SuggestionProvider interface
-│   ├── prompt.py        PromptBuilder + ResponseParser
+│   ├── prompt.py        PromptBuilder (with the what if table) + ResponseParser
+│   ├── guardrails.py    removes AI suggestions that would raise the risk
 │   ├── providers.py     OpenAICompatibleProvider (Groq, OpenRouter, Ollama)
 │   ├── rules.py         RuleBasedProvider (fallback)
 │   └── suggestions.py   RetentionAdvisor: AI first, rules if anything fails

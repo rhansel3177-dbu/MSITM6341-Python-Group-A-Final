@@ -54,6 +54,65 @@ class Factor:
 
 
 @dataclass(frozen=True)
+class ValueGuide:
+    """What if analysis: the model's churn probability for each possible value.
+
+    For one customer and each field a retention team can change (Contract,
+    PaymentMethod, TechSupport, ...), it holds the churn probability the
+    model predicts if only that field is set to each allowed value. The
+    customer's current value is included, so changes can be compared.
+
+    Example: {"PaperlessBilling": {"No": 0.06, "Yes": 0.08}} for a customer
+    with "No" means that moving them to paperless billing RAISES the risk.
+
+    Attributes:
+        effects (dict): field -> {value: churn probability}
+        current (dict): field -> the customer's current value
+    """
+
+    effects: dict
+    current: dict = field(default_factory=dict)
+    # Probability differences smaller than this are treated as "no change".
+    TOLERANCE = 1e-6
+
+    def fields(self):
+        """Return the changeable fields, in a fixed order."""
+        return list(self.effects)
+
+    def effect(self, field, value):
+        """Return the effect of one value, or None if the field or value is unknown."""
+        return self.effects.get(field, {}).get(value)
+
+    def raises_risk(self, field, current, target):
+        """True if changing field from current to target raises the churn risk.
+
+        Unknown fields or values return False: the guide only blocks changes
+        it knows are harmful.
+        """
+        before, after = self.effect(field, current), self.effect(field, target)
+        if before is None or after is None:
+            return False
+        return after > before + self.TOLERANCE
+
+    def safer_values(self, field, current):
+        """Values that would lower the risk compared with current, best first."""
+        before = self.effect(field, current)
+        if before is None:
+            return []
+        values = self.effects[field]
+        return sorted((v for v in values if values[v] < before - self.TOLERANCE),
+                      key=values.get)
+
+    def riskier_values(self, field, current):
+        """Values that would raise the risk compared with current."""
+        before = self.effect(field, current)
+        if before is None:
+            return []
+        values = self.effects[field]
+        return [v for v in values if values[v] > before + self.TOLERANCE]
+
+
+@dataclass(frozen=True)
 class PredictionResult:
     """Everything /api/predict returns for one customer."""
 
@@ -61,6 +120,9 @@ class PredictionResult:
     risk_level: RiskLevel
     model: str
     top_factors: list = field(default_factory=list)
+    # Filled only when the suggestions need it (ChurnPredictor.predict with
+    # include_guide=True). Not part of the /api/predict JSON.
+    value_guide: ValueGuide = None
 
     def to_dict(self):
         """Return the JSON shape agreed for /api/predict."""
