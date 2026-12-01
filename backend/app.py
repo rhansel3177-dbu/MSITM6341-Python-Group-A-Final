@@ -6,6 +6,7 @@ Run (from the repo root or from backend/), after training the model once:
 
 Endpoints:
     GET  /api/health        -> {"status": "ok", "model": ...}
+    GET  /api/dashboard     -> dataset and model numbers for the Dashboard
     POST /api/predict       -> churn probability, risk level, top factors
     POST /api/suggestions   -> retention suggestions (AI with rule fallback)
 
@@ -30,8 +31,10 @@ from flask_cors import CORS  # noqa: E402
 
 from ai.suggestions import RetentionAdvisor  # noqa: E402
 from api.churn_routes import ADVISOR_KEY, PREDICTOR_KEY, churn_bp  # noqa: E402
+from api.dashboard_routes import DASHBOARD_KEY, dashboard_bp  # noqa: E402
 from api.errors import register_error_handlers  # noqa: E402
 from ml.config import ROOT_DIR  # noqa: E402
+from ml.dashboard import build_dashboard_summary  # noqa: E402
 from ml.predict import ChurnPredictor  # noqa: E402
 
 # The Vite dev server for the React app runs on port 5173 by default.
@@ -39,7 +42,7 @@ DEFAULT_CORS_ORIGINS = "http://localhost:5173,http://127.0.0.1:5173"
 MAX_REQUEST_BYTES = 16 * 1024  # a customer profile is well under 1 KB
 
 
-def create_app(predictor=None, advisor=None):
+def create_app(predictor=None, advisor=None, dashboard=None):
     """Create and configure the Flask app.
 
     The model is loaded once here, not per request. If it is missing, the app
@@ -48,6 +51,7 @@ def create_app(predictor=None, advisor=None):
     Parameters:
         predictor (ChurnPredictor or None): None loads backend/models/
         advisor (RetentionAdvisor or None): None reads the AI settings in .env
+        dashboard (dict or None): None builds the summary from the model metadata
     Returns:
         Flask
     """
@@ -64,9 +68,12 @@ def create_app(predictor=None, advisor=None):
 
     app.extensions[PREDICTOR_KEY] = predictor or ChurnPredictor.load()
     app.extensions[ADVISOR_KEY] = advisor or RetentionAdvisor.from_env()
+    app.extensions[DASHBOARD_KEY] = dashboard or build_dashboard_summary(
+        app.extensions[PREDICTOR_KEY].metadata)
 
     register_error_handlers(app)
     app.register_blueprint(churn_bp)
+    app.register_blueprint(dashboard_bp)
 
     @app.get("/api/health")
     def health():
