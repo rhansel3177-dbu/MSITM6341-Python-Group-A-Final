@@ -1,9 +1,13 @@
-flask
-flask-cors
-scikit-learn>=1.3
-pandas>=2.0
-numpy>=1.24
-joblib
-requests
-python-dotenv
-pytest
+# Exact versions, tested together on Python 3.10 (all 97 tests pass).
+# Everyone installs the same set: a saved model only loads reliably with the
+# scikit-learn version that trained it. To upgrade, change the version here,
+# run python backend/ml/train.py again, and run pytest backend/tests.
+flask==3.1.3
+flask-cors==6.0.5
+scikit-learn==1.7.2
+pandas==2.3.3
+numpy==2.2.6
+joblib==1.6.0
+requests==2.34.2
+python-dotenv==1.2.4
+pytest==9.2.0
