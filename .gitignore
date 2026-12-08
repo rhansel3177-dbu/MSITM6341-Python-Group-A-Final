@@ -7,7 +7,6 @@ frontend/dist/
 .DS_Store
 .pytest_cache/
 
-# Created by python backend/ml/train.py. Each person trains locally,
-# because a saved model only loads with the same scikit-learn version.
-backend/models/*.joblib
-backend/models/*.json
+# backend/models/ is committed on purpose: the deployed API (Vercel) loads
+# the trained model from the repo. Retrain with python backend/ml/train.py
+# only after changing the pinned scikit-learn version, then commit both files.

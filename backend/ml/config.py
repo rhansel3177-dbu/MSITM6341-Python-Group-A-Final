@@ -9,11 +9,14 @@ from pathlib import Path
 from domain.customer import CATEGORY_OPTIONS, NUMERIC_FIELDS
 
 # ------------------------------------------------------------------------------
-# Paths (backend/ml/config.py -> parents[2] is the repo root)
+# Paths (backend/ml/config.py -> parents[1] is backend/, parents[2] the repo root)
 # ------------------------------------------------------------------------------
-ROOT_DIR = Path(__file__).resolve().parents[2]
+# DECISION: the model files are found relative to backend/, not the repo root,
+# so the API also works when only the backend/ folder is deployed (Vercel).
+BACKEND_DIR = Path(__file__).resolve().parents[1]
+ROOT_DIR = BACKEND_DIR.parent
 RAW_DATA_FILE = ROOT_DIR / "data" / "WA_Fn-UseC_-Telco-Customer-Churn.csv"
-MODELS_DIR = ROOT_DIR / "backend" / "models"
+MODELS_DIR = BACKEND_DIR / "models"
 MODEL_FILE = MODELS_DIR / "churn_lr.joblib"
 METADATA_FILE = MODELS_DIR / "churn_lr_metadata.json"
 
