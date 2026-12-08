@@ -25,7 +25,7 @@ To try the API by hand, open `backend/api_requests.http` in PyCharm (or VS Code 
 | F1 | 0.614 | 0.614 |
 | ROC AUC | 0.839 | 0.839 |
 
-Run `train.py` again if you change scikit-learn versions. The model files are git ignored for that reason.
+The trained model files are committed, because the deployed API loads them. Run `train.py` again if you change the scikit-learn version, then commit both files.
 
 ## AI settings
 

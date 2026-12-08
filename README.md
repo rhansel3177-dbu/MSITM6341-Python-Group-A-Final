@@ -61,7 +61,7 @@ Run them from the repo root (frontend commands from `frontend/`).
 | See every test name | `pytest backend/tests -v` |
 | Add a backend package | add it to `backend/requirements.txt`, then `pip install -r backend/requirements.txt` |
 
-Run `train.py` again after you change scikit-learn versions. The model files are git ignored because they only load with the version that created them.
+The trained model is committed in `backend/models/`, so the app runs right after cloning. Run `train.py` again only after you change the scikit-learn version, because a model only loads reliably with the version that created it, and commit both files.
 
 ## Usage
 
@@ -128,7 +128,7 @@ backend/
   ai/            # AI suggestions and the rule based fallback
   domain/        # customer, prediction and suggestion objects, pure Python
   tests/         # pytest, mirrors the folders above
-  models/        # created by train.py (git ignored)
+  models/        # trained model, created by train.py and committed
 frontend/        # React (Vite) app
 data/            # Kaggle CSV
 ```
@@ -136,6 +136,41 @@ data/            # Kaggle CSV
 Dependencies point inward: `api` → `ml` and `ai` → `domain`. The domain imports no Flask, no scikit-learn and no AI client.
 
 Details for each module, the JSON shapes and the design decisions are in [backend/README_ML_AI.md](backend/README_ML_AI.md).
+
+## Deploy to Vercel
+
+The app deploys as **two Vercel projects** from this same repository: one for the API and one for the React app. Both use the free Hobby plan.
+
+### 1. Backend (Flask API)
+
+1. At [vercel.com/new](https://vercel.com/new), import this repository.
+2. Set **Root Directory** to `backend`. Vercel reads `backend/vercel.json`, which runs the app from `backend/wsgi.py`.
+3. Add these **Environment Variables**:
+
+| Name | Value |
+|---|---|
+| `AI_API_KEY` | Your Groq key (optional: without it the app uses rule based suggestions) |
+| `AI_BASE_URL` | `https://api.groq.com/openai/v1` |
+| `AI_MODEL` | `openai/gpt-oss-120b` |
+| `CORS_ORIGINS` | The frontend address from step 2, for example `https://telco-churn.vercel.app` |
+
+4. Deploy, then open `https://<backend>.vercel.app/api/health`. It should answer `{"status": "ok"}`.
+
+The trained model in `backend/models/` is committed, so Vercel does not train anything. If you change the scikit-learn version in `requirements.txt`, run `python backend/ml/train.py` again and commit both model files.
+
+### 2. Frontend (React)
+
+1. Import the same repository again as a second project.
+2. Set **Root Directory** to `frontend`. Vercel detects Vite automatically.
+3. Add the Environment Variable `VITE_API_BASE_URL` = `https://<backend>.vercel.app/api`.
+4. Deploy, then go back to the backend project, put the frontend address in `CORS_ORIGINS`, and redeploy the backend.
+
+### Good to know
+
+- **First request is slow.** After a few idle minutes the API needs a few seconds to load pandas and scikit-learn. Open the app a minute before a demo.
+- **Size.** The Python packages take about 350 MB, under Vercel's 500 MB limit for Python functions.
+- **Changing an Environment Variable needs a redeploy** to take effect.
+- **Never put a key in the code.** Keys go only in the Vercel dashboard or your local `.env`.
 
 ## Team workflow
 

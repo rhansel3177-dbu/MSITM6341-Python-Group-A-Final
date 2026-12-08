@@ -1,0 +1,260 @@
+{
+  "data_cleaning": {
+    "rows_in": 7043,
+    "rows_out": 7043,
+    "blank_total_charges": 11,
+    "duplicates_removed": 0,
+    "negative_values": 0,
+    "inconsistent_charges": 2,
+    "recoded_values": {
+      "SeniorCitizen": 7043,
+      "OnlineSecurity": 1526,
+      "OnlineBackup": 1526,
+      "DeviceProtection": 1526,
+      "TechSupport": 1526,
+      "StreamingTV": 1526,
+      "StreamingMovies": 1526,
+      "MultipleLines": 682
+    }
+  },
+  "model": "logistic_regression",
+  "model_display_name": "Logistic Regression",
+  "params": {
+    "C": 0.01,
+    "class_weight": "balanced"
+  },
+  "trained_at": "2026-12-01T02:22:51+00:00",
+  "sklearn_version": "1.7.2",
+  "n_train": 5634,
+  "n_test": 1409,
+  "decision_threshold": 0.5,
+  "risk_cutoffs": {
+    "medium": 0.4,
+    "high": 0.7
+  },
+  "test_metrics": {
+    "Accuracy": 0.7424,
+    "Precision": 0.5097,
+    "Recall": 0.7727,
+    "F1": 0.6142,
+    "ROC AUC": 0.8391
+  },
+  "confusion_matrix": {
+    "true_negative": 757,
+    "false_positive": 278,
+    "false_negative": 85,
+    "true_positive": 289
+  },
+  "test_risk_counts": {
+    "Low": 704,
+    "Medium": 402,
+    "High": 303
+  },
+  "dataset_summary": {
+    "total_customers": 7043,
+    "churned": 1869,
+    "churn_rate": 0.2654,
+    "churn_by_contract": [
+      {
+        "contract": "Month-to-month",
+        "rate": 0.4271
+      },
+      {
+        "contract": "One year",
+        "rate": 0.1127
+      },
+      {
+        "contract": "Two year",
+        "rate": 0.0283
+      }
+    ]
+  },
+  "input_schema": {
+    "fields": [
+      "gender",
+      "SeniorCitizen",
+      "Partner",
+      "Dependents",
+      "tenure",
+      "PhoneService",
+      "MultipleLines",
+      "InternetService",
+      "OnlineSecurity",
+      "OnlineBackup",
+      "DeviceProtection",
+      "TechSupport",
+      "StreamingTV",
+      "StreamingMovies",
+      "Contract",
+      "PaperlessBilling",
+      "PaymentMethod",
+      "MonthlyCharges",
+      "TotalCharges"
+    ],
+    "numeric": [
+      "tenure",
+      "MonthlyCharges",
+      "TotalCharges"
+    ],
+    "categories": {
+      "gender": [
+        "Female",
+        "Male"
+      ],
+      "SeniorCitizen": [
+        "No",
+        "Yes"
+      ],
+      "Partner": [
+        "No",
+        "Yes"
+      ],
+      "Dependents": [
+        "No",
+        "Yes"
+      ],
+      "PhoneService": [
+        "No",
+        "Yes"
+      ],
+      "MultipleLines": [
+        "No",
+        "Yes"
+      ],
+      "InternetService": [
+        "DSL",
+        "Fiber optic",
+        "No"
+      ],
+      "OnlineSecurity": [
+        "No",
+        "Yes"
+      ],
+      "OnlineBackup": [
+        "No",
+        "Yes"
+      ],
+      "DeviceProtection": [
+        "No",
+        "Yes"
+      ],
+      "TechSupport": [
+        "No",
+        "Yes"
+      ],
+      "StreamingTV": [
+        "No",
+        "Yes"
+      ],
+      "StreamingMovies": [
+        "No",
+        "Yes"
+      ],
+      "Contract": [
+        "Month-to-month",
+        "One year",
+        "Two year"
+      ],
+      "PaperlessBilling": [
+        "No",
+        "Yes"
+      ],
+      "PaymentMethod": [
+        "Bank transfer (automatic)",
+        "Credit card (automatic)",
+        "Electronic check",
+        "Mailed check"
+      ]
+    }
+  },
+  "feature_names": [
+    "scale__tenure",
+    "scale__MonthlyCharges",
+    "scale__TotalCharges",
+    "scale__NumServices",
+    "scale__AvgMonthlySpend",
+    "onehot__gender_Male",
+    "onehot__SeniorCitizen_Yes",
+    "onehot__Partner_Yes",
+    "onehot__Dependents_Yes",
+    "onehot__PhoneService_Yes",
+    "onehot__MultipleLines_Yes",
+    "onehot__InternetService_Fiber optic",
+    "onehot__InternetService_No",
+    "onehot__OnlineSecurity_Yes",
+    "onehot__OnlineBackup_Yes",
+    "onehot__DeviceProtection_Yes",
+    "onehot__TechSupport_Yes",
+    "onehot__StreamingTV_Yes",
+    "onehot__StreamingMovies_Yes",
+    "onehot__Contract_One year",
+    "onehot__Contract_Two year",
+    "onehot__PaperlessBilling_Yes",
+    "onehot__PaymentMethod_Credit card (automatic)",
+    "onehot__PaymentMethod_Electronic check",
+    "onehot__PaymentMethod_Mailed check",
+    "onehot__TenureGroup_13-24m",
+    "onehot__TenureGroup_25-48m",
+    "onehot__TenureGroup_49-72m"
+  ],
+  "feature_sources": [
+    "tenure",
+    "MonthlyCharges",
+    "TotalCharges",
+    "NumServices",
+    "AvgMonthlySpend",
+    "gender",
+    "SeniorCitizen",
+    "Partner",
+    "Dependents",
+    "PhoneService",
+    "MultipleLines",
+    "InternetService",
+    "InternetService",
+    "OnlineSecurity",
+    "OnlineBackup",
+    "DeviceProtection",
+    "TechSupport",
+    "StreamingTV",
+    "StreamingMovies",
+    "Contract",
+    "Contract",
+    "PaperlessBilling",
+    "PaymentMethod",
+    "PaymentMethod",
+    "PaymentMethod",
+    "TenureGroup",
+    "TenureGroup",
+    "TenureGroup"
+  ],
+  "feature_means": [
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.5028399,
+    0.16329428,
+    0.48438055,
+    0.29801207,
+    0.90078097,
+    0.42421015,
+    0.44071707,
+    0.21547746,
+    0.28807242,
+    0.35108271,
+    0.3457579,
+    0.29268726,
+    0.38942137,
+    0.39101881,
+    0.20820021,
+    0.24121406,
+    0.59123181,
+    0.21529996,
+    0.33564075,
+    0.22825701,
+    0.14518992,
+    0.22896699,
+    0.31753639
+  ]
+}
